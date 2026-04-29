@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Bio Generator | DevServe</title>
+    <style>
+        /* === RESET & VARIABEL === */
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        :root {
+            --bg: #0f1117;
+            --surface: #1a1d27;
+            --card: #22263a;
+            --primary: #6c63ff;
+            --primary-hover: #5a52e0;
+            --accent: #00d4aa;
+            --text: #e2e8f0;
+            --muted: #8892a4;
+            --border: #2e3347;
+            --radius: 12px;
+            --shadow: 0 4px 24px rgba(0, 0, 0, 0.4);
+        }
+        /* === BASE === */
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 2rem 1rem;
+        }
+        /* === HEADER === */
+        header {
+            text-align: center;
+            margin-bottom: 2.5rem;
+        }
+        header h1 {
+            font-size: 2rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        header p {
+            color: var(--muted);
+            margin-top: 0.5rem;
+            font-size: 0.95rem;
+        }
+        /* === CARD === */
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 1.75rem;
+            width: 100%;
+            max-width: 600px;
+            box-shadow: var(--shadow);
+            margin-bottom: 1.5rem;
+        }
+        .card h2 {
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            margin-bottom: 1.25rem;
+        }
+        /* === FORM === */
+        .form-group {
+            margin-bottom: 1rem;
+        }
+        label {
+            display: block;
+            font-size: 0.875rem;
+            color: var(--muted);
+            margin-bottom: 0.4rem;
+        }
+        input,
+        textarea,
+        select {
+            width: 100%;
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 0.65rem 0.9rem;
+            color: var(--text);
+            font-size: 0.95rem;
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            transition: border-color 0.2s;
+            outline: none;
+        }
+        input:focus,
+        textarea:focus,
+        select:focus {
+            border-color: var(--primary);
+        }
+        textarea {
+            resize: vertical;
+            min-height: 80px;
+            line-height: 1.5;
+        }
+        select option {
+            background: var(--card);
+        }
+        /* === BUTTON === */
+        button {
+            width: 100%;
+            background: var(--primary);
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            padding: 0.75rem;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s, transform 0.1s;
+            margin-top: 0.5rem;
+        }
+        button:hover {
+            background: var(--primary-hover);
+        }
+        button:active {
+            transform: scale(0.98);
+        }
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+        /* === RESULT BIO === */
+        .bio-block {
+            background: var(--card);
+            border-radius: 8px;
+            padding: 1rem 1.1rem;
+            margin-bottom: 1rem;
+            animation: fadeIn 0.3s ease;
+        }
+        .bio-block-label {
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            margin-bottom: 0.5rem;
+        }
+        .bio-block.short {
+            border-left: 3px solid var(--primary);
+        }
+        .bio-block.long {
+            border-left: 3px solid var(--accent);
+        }
+        .bio-block p {
+            font-size: 0.95rem;
+            line-height: 1.7;
+            color: var(--text);
+        }
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(8px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        /* === HISTORY TABLE === */
+        .history-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.875rem;
+        }
+        .history-table th {
+            text-align: left;
+            padding: 0.5rem 0.75rem;
+            color: var(--muted);
+            border-bottom: 1px solid var(--border);
+            font-weight: 500;
+        }
+        .history-table td {
+            padding: 0.6rem 0.75rem;
+            border-bottom: 1px solid var(--border);
+            color: var(--text);
+            vertical-align: top;
+        }
+        .history-table tr:last-child td {
+            border-bottom: none;
+        }
+        .btn-delete {
+            width: auto;
+            padding: 0.25rem 0.6rem;
+            font-size: 0.75rem;
+            background: transparent;
+            color: #f87171;
+            border: 1px solid #f87171;
+            border-radius: 6px;
+            margin-top: 0;
+        }
+        .btn-delete:hover {
+            background: #f87171;
+            color: #fff;
+        }
+        /* === STATUS === */
+        #status {
+            font-size: 0.85rem;
+            margin-top: 0.6rem;
+            min-height: 1.2rem;
+            text-align: center;
+        }
+        .status-loading {
+            color: var(--accent);
+        }
+        .status-error {
+            color: #f87171;
+        }
+        .status-success {
+            color: var(--accent);
+        }
+        /* === BADGE === */
+        .badge {
+            display: inline-block;
+            background: var(--primary);
+            color: #fff;
+            font-size: 0.7rem;
+            padding: 0.15rem 0.5rem;
+            border-radius: 999px;
+            font-weight: 600;
+        }
+        .badge-casual {
+            background: #0d9488;
+        }
+        /* === EMPTY STATE === */
+        .empty-state {
+            text-align: center;
+            color: var(--muted);
+            padding: 2rem 0;
+            font-size: 0.9rem;
+        }
+    </style>
+</head>
+<body>
+    <!-- ===== HEADER ===== -->
+    <header>
+        <h1>&#x1F9BE; Bio Generator</h1>
+        <p>Powered by Delcom &mdash; Studi Kasus 10</p>
+    </header>
+
+    <!-- ===== FORM GENERATE ===== -->
+    <div class="card">
+        <h2>Generate Biodata Baru</h2>
+        <div class="form-group">
+            <label for="name">Nama Lengkap</label>
+            <input type="text" id="name" placeholder="contoh: Budi Santoso" />
+        </div>
+        <div class="form-group">
+            <label for="profession">Profesi / Jabatan</label>
+            <input type="text" id="profession" placeholder="contoh: Software Engineer" />
+        </div>
+        <div class="form-group">
+            <label for="experience">Ringkasan Pengalaman Kerja</label>
+            <textarea id="experience" placeholder="contoh: 5 tahun di industri fintech, spesialisasi backend dan cloud..."></textarea>
+        </div>
+        <div class="form-group">
+            <label for="skills">Keahlian (pisah koma)</label>
+            <input type="text" id="skills" placeholder="contoh: Python, Flask, PostgreSQL, Docker" />
+        </div>
+        <div class="form-group">
+            <label for="tone">Gaya Bahasa</label>
+            <select id="tone">
+                <option value="formal">Formal</option>
+                <option value="casual">Casual</option>
+            </select>
+        </div>
+        <button id="btn-generate" onclick="handleGenerate()">&#x2728; Generate</button>
+        <div id="status"></div>
+    </div>
+
+    <!-- ===== HASIL GENERATE ===== -->
+    <div class="card" id="result-card" style="display:none;">
+        <h2>Hasil Generate</h2>
+        <div id="result-content"></div>
+    </div>
+
+    <!-- ===== RIWAYAT BIODATA ===== -->
+    <div class="card">
+        <h2 style="display:flex; justify-content:space-between; align-items:center;">
+            <span>Riwayat Tersimpan</span>
+            <button onclick="loadHistory()" style="width:auto; padding:0.35rem 0.75rem; font-size:0.8rem; margin:0;">
+                &#x21BB; Refresh
+            </button>
+        </h2>
+        <div id="history-container">
+            <div class="empty-state">Klik Refresh untuk memuat riwayat.</div>
+        </div>
+    </div>
+
+    <!-- ===== SCRIPT ===== -->
+    <script>
+        const BASE_URL = "";
+
+        function setStatus(msg, type = "") {
+            const el = document.getElementById("status");
+            el.textContent = msg;
+            el.className = type ? `status-${type}` : "";
+        }
+
+        // --- Generate ---
+        async function handleGenerate() {
+            const name       = document.getElementById("name").value.trim();
+            const profession = document.getElementById("profession").value.trim();
+            const experience = document.getElementById("experience").value.trim();
+            const skills     = document.getElementById("skills").value.trim();
+            const tone       = document.getElementById("tone").value;
+            const btn        = document.getElementById("btn-generate");
+
+            if (!name)       return setStatus("⚠ Nama tidak boleh kosong.", "error");
+            if (!profession) return setStatus("⚠ Profesi tidak boleh kosong.", "error");
+            if (!experience) return setStatus("⚠ Pengalaman tidak boleh kosong.", "error");
+            if (!skills)     return setStatus("⚠ Keahlian tidak boleh kosong.", "error");
+
+            btn.disabled = true;
+            setStatus("⏳ Sedang generate...", "loading");
+            document.getElementById("result-card").style.display = "none";
+
+            try {
+                const res = await fetch(`${BASE_URL}/bios/generate`, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ name, profession, experience, skills, tone })
+                });
+
+                if (!res.ok) {
+                    const err = await res.json();
+                    throw new Error(err.error || "Request gagal");
+                }
+
+                const data = await res.json();
+                renderResult(data);
+                setStatus("✅ Berhasil generate biodata!", "success");
+                loadHistory();
+            } catch (err) {
+                setStatus(`❌ Error: ${err.message}`, "error");
+            } finally {
+                btn.disabled = false;
+            }
+        }
+
+        function renderResult(data) {
+            const content = document.getElementById("result-content");
+            const card    = document.getElementById("result-card");
+
+            content.innerHTML = `
+                <div class="bio-block short">
+                    <div class="bio-block-label">&#x1F4CC; Versi Pendek &mdash; LinkedIn Headline / Ringkasan CV</div>
+                    <p>${escHtml(data.short_version)}</p>
+                </div>
+                <div class="bio-block long">
+                    <div class="bio-block-label">&#x1F4C4; Versi Panjang &mdash; About Me LinkedIn / CV Lengkap</div>
+                    <p>${escHtml(data.long_version)}</p>
+                </div>
+            `;
+            card.style.display = "block";
+        }
+
+        function escHtml(str) {
+            return str
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;");
+        }
+
+        // --- History ---
+        async function loadHistory() {
+            const container = document.getElementById("history-container");
+            container.innerHTML = `<div class="empty-state">Memuat...</div>`;
+
+            try {
+                const res  = await fetch(`${BASE_URL}/bios?page=1&per_page=20`);
+                const data = await res.json();
+
+                if (!data.data || data.data.length === 0) {
+                    container.innerHTML = `<div class="empty-state">Belum ada data tersimpan.</div>`;
+                    return;
+                }
+
+                const table = document.createElement("table");
+                table.className = "history-table";
+                table.innerHTML = `
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Nama</th>
+                            <th>Profesi</th>
+                            <th>Gaya</th>
+                            <th>Ringkasan</th>
+                            <th>Dibuat</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${data.data.map(b => `
+                            <tr>
+                                <td>${b.id}</td>
+                                <td>${escHtml(b.name)}</td>
+                                <td>${escHtml(b.profession)}</td>
+                                <td><span class="badge ${b.tone === 'casual' ? 'badge-casual' : ''}">${b.tone}</span></td>
+                                <td style="max-width:200px;">${escHtml(b.short_version.slice(0, 80))}${b.short_version.length > 80 ? '…' : ''}</td>
+                                <td style="white-space:nowrap;">${new Date(b.created_at).toLocaleDateString("id-ID", {
+                                    day: "2-digit", month: "short", year: "numeric"
+                                })}</td>
+                                <td><button class="btn-delete" onclick="handleDelete(${b.id})">Hapus</button></td>
+                            </tr>
+                        `).join("")}
+                    </tbody>
+                `;
+
+                container.innerHTML = "";
+                container.appendChild(table);
+            } catch (err) {
+                container.innerHTML = `<div class="empty-state" style="color:#f87171;">Gagal memuat data: ${err.message}</div>`;
+            }
+        }
+
+        // --- Delete ---
+        async function handleDelete(id) {
+            if (!confirm(`Hapus biodata ID ${id}?`)) return;
+            try {
+                const res = await fetch(`${BASE_URL}/bios/${id}`, { method: "DELETE" });
+                if (!res.ok) {
+                    const err = await res.json();
+                    throw new Error(err.error || "Gagal menghapus");
+                }
+                loadHistory();
+            } catch (err) {
+                alert("Error: " + err.message);
+            }
+        }
+    </script>
+</body>
+</html>

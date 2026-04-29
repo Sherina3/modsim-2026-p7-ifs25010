@@ -1,0 +1,32 @@
+## Global Variables
+@baseurl = http://127.0.0.1:5000
+
+### Generate Biodata Baru (Formal)
+POST {{baseurl}}/bios/generate
+Content-Type: application/json
+
+{
+    "name": "Budi Santoso",
+    "profession": "Software Engineer",
+    "experience": "5 tahun pengalaman di perusahaan teknologi, spesialisasi backend dan cloud infrastructure",
+    "skills": "Python, Flask, PostgreSQL, Docker, AWS",
+    "tone": "formal"
+}
+
+### Generate Biodata Baru (Casual)
+POST {{baseurl}}/bios/generate
+Content-Type: application/json
+
+{
+    "name": "Sari Dewi",
+    "profession": "UI/UX Designer",
+    "experience": "3 tahun merancang antarmuka aplikasi mobile dan web untuk startup e-commerce",
+    "skills": "Figma, Adobe XD, Prototyping, User Research, Tailwind CSS",
+    "tone": "casual"
+}
+
+### Get All Bios
+GET {{baseurl}}/bios?page=1&per_page=10
+
+### Delete Bio by ID
+DELETE {{baseurl}}/bios/1
